@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body style="font-family: sans-serif; text-align: center; margin-top: 50px;">
+
+    <div id="loading" style="display: block;">
+        <h2>Loading profile...</h2>
+    </div>
+
+    <div id="dashboard" style="display: none;">
+        <h1>Welcome!</h1>
+        <img id="profile-pic" src="" alt="Profile Picture" style="width: 100px; height: 100px; border-radius: 50%; margin-bottom: 15px;">
+        
+        <p><strong>Name:</strong> <span id="user-name"></span></p>
+        <p><strong>Email:</strong> <span id="user-email"></span></p>
+        
+        <button id="logout-btn" style="background-color: #dc3545; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-top: 20px;">
+            Logout
+        </button>
+    </div>
+
+    <script type="module">
+        import { auth } from "./firebase-config.js";
+        import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+
+        const loadingDiv = document.getElementById('loading');
+        const dashboardDiv = document.getElementById('dashboard');
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('user-name').textContent = user.displayName || "No Name Provided";
+                document.getElementById('user-email').textContent = user.email;
+                document.getElementById('profile-pic').src = user.photoURL || "https://via.placeholder.com/100";
+                
+                loadingDiv.style.display = "none";
+                dashboardDiv.style.display = "block";
+            } else {
+                window.location.href = "./index.html";
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Error signing out: ", error);
+                alert("Failed to log out.");
+            }
+        });
+    </script>
+</body>
+</html>
